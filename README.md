@@ -1,4 +1,4 @@
-# RTL-SDR Studio
+# GeminiSDR
 
 A fast, clean Windows desktop SDR receiver written in **C# .NET 8 WPF** with **zero external NuGet dependencies**.
 
