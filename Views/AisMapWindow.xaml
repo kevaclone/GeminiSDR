@@ -1,0 +1,119 @@
+<Window x:Class="GeminiSDR.Views.AisMapWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:GeminiSDR.Controls"
+        Title="Marine AIS Live Maritime Chart (161.975 / 162.025 MHz)"
+        Width="1200"
+        Height="740"
+        MinWidth="980"
+        MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        Background="#070A0F"
+        Foreground="#F1F5F9"
+        FontFamily="{StaticResource UiFont}"
+        Closing="Window_Closing">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
+
+        <Border Background="#0A0E17" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Marine AIS Chart" Foreground="#34D399" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,14,0" />
+                    <TextBlock Text="Home:" Foreground="#94A3B8" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,5,0" />
+                    <TextBox x:Name="TxtHomeLat" Text="-27.383" Width="80" Height="28" Padding="5,2" VerticalContentAlignment="Center" FontFamily="{StaticResource MonoFont}" FontSize="11" Margin="0,0,4,0" />
+                    <TextBox x:Name="TxtHomeLon" Text="153.175" Width="84" Height="28" Padding="5,2" VerticalContentAlignment="Center" FontFamily="{StaticResource MonoFont}" FontSize="11" Margin="0,0,6,0" />
+                    <Button Content="Set Home" Height="26" Padding="10,0" FontSize="11" Style="{StaticResource DarkButtonStyle}" Click="BtnSetHome_Click" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox x:Name="CmbBasemap" Width="122" Height="28" Margin="0,0,8,0" FontSize="11" VerticalContentAlignment="Center" SelectionChanged="CmbBasemap_SelectionChanged">
+                        <ComboBoxItem Content="OpenStreetMap" Tag="OpenStreetMap" IsSelected="True" />
+                        <ComboBoxItem Content="Carto Voyager" Tag="CartoVoyager" />
+                        <ComboBoxItem Content="Carto Dark" Tag="CartoDark" />
+                        <ComboBoxItem Content="Offline Vector" Tag="OfflineVector" />
+                    </ComboBox>
+                    <CheckBox x:Name="ChkSeamarks" Content="Seamarks" IsChecked="True" Foreground="#CBD5E1" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0" ToolTip="Overlay OpenSeaMap channel buoys, beacons, and lighthouses (z9+)" Checked="ChkSeamarks_Changed" Unchecked="ChkSeamarks_Changed" />
+                    <Button Content="Tune 162.000 MHz (Ch A+B)" Height="28" Padding="12,0" Margin="0,0,6,0" FontSize="11" Style="{StaticResource CyanPrimaryButtonStyle}" Click="BtnTuneAis_Click" />
+                    <Button Content="Center Map" Height="28" Padding="10,0" Margin="0,0,6,0" FontSize="11" Style="{StaticResource DarkButtonStyle}" Click="BtnCenter_Click" />
+                    <Button Content="Clear" Height="28" Padding="10,0" FontSize="11" Style="{StaticResource DarkButtonStyle}" Click="BtnClear_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="460" />
+                <ColumnDefinition Width="432" />
+            </Grid.ColumnDefinitions>
+
+            <controls:GeoRadarCanvas x:Name="SeaMap" Grid.Column="0" />
+
+            <Border Grid.Column="1" Background="#0A0E17" BorderBrush="#1E293B" BorderThickness="1,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Border Padding="10,8" BorderBrush="#1E293B" BorderThickness="0,0,0,1">
+                        <TextBlock x:Name="TxtVesselCount" Text="Live Vessels: 0 (0 plotted)" Foreground="#CBD5E1" FontFamily="{StaticResource MonoFont}" FontSize="11.5" FontWeight="Bold" />
+                    </Border>
+
+                    <DataGrid x:Name="VesselsGrid"
+                              Grid.Row="1"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              Background="#070A0F"
+                              Foreground="#E2E8F0"
+                              RowBackground="#0B111D"
+                              AlternatingRowBackground="#0E1626"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#1E293B"
+                              HeadersVisibility="Column"
+                              BorderThickness="0"
+                              FontFamily="{StaticResource MonoFont}"
+                              FontSize="10.5"
+                              SelectionChanged="VesselsGrid_SelectionChanged">
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="#0F172A" />
+                                <Setter Property="Foreground" Value="#94A3B8" />
+                                <Setter Property="BorderBrush" Value="#1E293B" />
+                                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                                <Setter Property="Padding" Value="6,5" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="MMSI" Binding="{Binding Mmsi}" Width="76" />
+                            <DataGridTextColumn Header="Name" Binding="{Binding DisplayName}" Width="108" />
+                            <DataGridTextColumn Header="Type" Binding="{Binding ShipTypeName}" Width="68" />
+                            <DataGridTextColumn Header="SOG" Binding="{Binding SogText}" Width="44" />
+                            <DataGridTextColumn Header="COG" Binding="{Binding CogText}" Width="44" />
+                            <DataGridTextColumn Header="Ch" Binding="{Binding LastChannel}" Width="28" />
+                            <DataGridTextColumn Header="Msg" Binding="{Binding Messages}" Width="40" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Border Grid.Row="2" Padding="10,7" Background="#070A10" BorderBrush="#1E293B" BorderThickness="0,1,0,0">
+                        <TextBlock Text="Matched-filter 1-bit boxcar + 15-offset slicer bank (-7..+7 kHz, Msg 1–5/18/19/21/24). Footer shows longest burst (ms) and offset (kHz). Zero fake vessels." Foreground="#64748B" FontSize="10" TextWrapping="Wrap" />
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Background="#070A10" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="12,0">
+            <TextBlock x:Name="TxtStats" Text="Ch A: 0 (0 bursts)  ·  Ch B: 0 (0 bursts)  ·  0x7E Flags: 0  ·  Rej: 0  ·  Waiting for live AIS bursts..." Foreground="#94A3B8" FontFamily="{StaticResource MonoFont}" FontSize="10.5" VerticalAlignment="Center" />
+        </Border>
+    </Grid>
+</Window>
