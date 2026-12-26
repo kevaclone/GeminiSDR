@@ -1,0 +1,150 @@
+<Window x:Class="RtlSdrStudio.Views.MemoryBankWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Frequency Memory Banks"
+        Width="1040"
+        Height="640"
+        MinWidth="820"
+        MinHeight="500"
+        WindowStartupLocation="CenterOwner"
+        Background="#070A0F"
+        Foreground="#F1F5F9"
+        FontFamily="{StaticResource UiFont}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="54" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="52" />
+        </Grid.RowDefinitions>
+
+        <!-- Header Bar -->
+        <Border Grid.Row="0" Background="#0A0E17" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="16,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="280" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Memory Banks" Foreground="#FBBF24" FontSize="16" FontWeight="Bold" />
+                    <TextBlock x:Name="TxtTotals" Text="  ·  10 banks" Foreground="#94A3B8" FontSize="12" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <TextBox x:Name="TxtSearch"
+                         Grid.Column="1"
+                         Height="30"
+                         Margin="0,0,10,0"
+                         VerticalContentAlignment="Center"
+                         TextChanged="TxtSearch_TextChanged" />
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Export CSV" Height="30" Padding="12,0" Margin="0,0,8,0" Style="{StaticResource DarkButtonStyle}" Click="BtnExportCsv_Click" />
+                    <Button Content="Close" Height="30" Padding="14,0" Style="{StaticResource DarkButtonStyle}" Click="BtnClose_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Body: Banks Sidebar + Channels Table -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Bank List -->
+            <Border Grid.Column="0" Background="#0A0E17" BorderBrush="#1E293B" BorderThickness="0,0,1,0" Padding="10">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="BankListPanel" />
+                </ScrollViewer>
+            </Border>
+
+            <!-- Channels DataGrid -->
+            <Grid Grid.Column="1" Margin="14,12,14,10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Margin="0,0,0,10">
+                    <TextBlock x:Name="TxtBankTitle" Text="Brisbane DAB+ Digital Radio" Foreground="#F1F5F9" FontSize="15" FontWeight="Bold" />
+                    <TextBlock x:Name="TxtBankDesc" Text="Select any channel and double-click or press Tune." Foreground="#94A3B8" FontSize="11.5" Margin="0,2,0,0" />
+                </StackPanel>
+
+                <DataGrid x:Name="ChannelsGrid"
+                          Grid.Row="1"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="#162032"
+                          Background="#0A0F1A"
+                          RowBackground="#0A0F1A"
+                          AlternatingRowBackground="#0D1422"
+                          Foreground="#E2E8F0"
+                          BorderBrush="#1E293B"
+                          BorderThickness="1"
+                          RowHeight="30"
+                          FontSize="12"
+                          MouseDoubleClick="ChannelsGrid_MouseDoubleClick">
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="#111927" />
+                            <Setter Property="Foreground" Value="#94A3B8" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                            <Setter Property="Padding" Value="8,6" />
+                            <Setter Property="BorderBrush" Value="#1E293B" />
+                            <Setter Property="BorderThickness" Value="0,0,0,1" />
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="MHz" Binding="{Binding FreqMhzDisplay}" Width="92">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+                                    <Setter Property="Foreground" Value="#34D399" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="Padding" Value="6,0" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="240" />
+                        <DataGridTextColumn Header="Mode" Binding="{Binding ModeDisplay}" Width="66">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+                                    <Setter Property="Foreground" Value="#38BDF8" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="Padding" Value="4,0" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="BW" Binding="{Binding BandwidthDisplay}" Width="86" />
+                        <DataGridTextColumn Header="Location / Service" Binding="{Binding LocationOrService}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Grid>
+
+        <!-- Bottom Action Bar -->
+        <Border Grid.Row="2" Background="#0A0E17" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="14,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Save current frequency:" Foreground="#94A3B8" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBox x:Name="TxtNewName" Width="210" Height="28" Margin="0,0,8,0" />
+                    <Button Content="Add to Bank" Height="28" Padding="12,0" Style="{StaticResource DarkButtonStyle}" Background="#0A1811" BorderBrush="#047857" Foreground="#34D399" Click="BtnAddCurrent_Click" />
+                    <Button x:Name="BtnDeleteCustom" Content="Delete Custom" Height="28" Padding="10,0" Margin="8,0,0,0" Style="{StaticResource DarkButtonStyle}" Background="#420E1D" BorderBrush="#9F1239" Foreground="#FDA4AF" Click="BtnDeleteCustom_Click" />
+                </StackPanel>
+
+                <Button Grid.Column="1" Content="Tune Selected" Height="30" Padding="18,0" Style="{StaticResource CyanPrimaryButtonStyle}" Click="BtnTuneSelected_Click" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

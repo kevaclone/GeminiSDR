@@ -1,0 +1,133 @@
+<Window x:Class="RtlSdrStudio.Views.HfdlMapWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:RtlSdrStudio.Controls"
+        Title="HFDL HF Aviation Data Link Map"
+        Width="1140"
+        Height="740"
+        MinWidth="940"
+        MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        Background="#070A0F"
+        Foreground="#F1F5F9"
+        FontFamily="{StaticResource UiFont}"
+        Closing="Window_Closing">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Background="#0A0E17" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="HFDL Long-Range Map" Foreground="#FBBF24" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,14,0" />
+                    <TextBlock Text="dumphfdl UDP Port:" Foreground="#94A3B8" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBox x:Name="TxtUdpPort" Text="5555" Width="62" Height="26" FontFamily="{StaticResource MonoFont}" FontSize="11" TextAlignment="Center" Margin="0,0,6,0" />
+                    <Button x:Name="BtnUdpToggle" Content="Start UDP" Height="26" Padding="10,0" FontSize="11" Style="{StaticResource CyanPrimaryButtonStyle}" Click="BtnUdpToggle_Click" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox x:Name="CmbBasemap" Width="122" Height="26" Margin="0,0,6,0" FontSize="11" VerticalContentAlignment="Center" SelectionChanged="CmbBasemap_SelectionChanged">
+                        <ComboBoxItem Content="Carto Dark" Tag="CartoDark" IsSelected="True" />
+                        <ComboBoxItem Content="OpenStreetMap" Tag="OpenStreetMap" />
+                        <ComboBoxItem Content="Carto Voyager" Tag="CartoVoyager" />
+                        <ComboBoxItem Content="Offline Vector" Tag="OfflineVector" />
+                    </ComboBox>
+                    <Button Content="Center AU" Height="26" Padding="10,0" Margin="0,0,6,0" FontSize="11" Style="{StaticResource DarkButtonStyle}" Click="BtnCenter_Click" />
+                    <Button Content="Clear" Height="26" Padding="10,0" FontSize="11" Style="{StaticResource DarkButtonStyle}" Click="BtnClear_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Quick HF Channel Bar -->
+        <Border Grid.Row="1" Background="#0D131F" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="12,6">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="HF Channels (USB):" Foreground="#94A3B8" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <WrapPanel x:Name="ChannelsPanel" />
+            </StackPanel>
+        </Border>
+
+        <!-- Split Map + Aircraft/Log Panel -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="460" />
+                <ColumnDefinition Width="400" />
+            </Grid.ColumnDefinitions>
+
+            <controls:GeoRadarCanvas x:Name="HfdlMap" Grid.Column="0" />
+
+            <Border Grid.Column="1" Background="#0A0E17" BorderBrush="#1E293B" BorderThickness="1,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="150" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Border Padding="10,7" BorderBrush="#1E293B" BorderThickness="0,0,0,1">
+                        <TextBlock x:Name="TxtAircraftCount" Text="HFDL Aircraft: 0 (0 plotted)" Foreground="#CBD5E1" FontFamily="{StaticResource MonoFont}" FontSize="11.5" FontWeight="Bold" />
+                    </Border>
+
+                    <DataGrid x:Name="HfdlGrid"
+                              Grid.Row="1"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              Background="#070A0F"
+                              Foreground="#E2E8F0"
+                              RowBackground="#0B111D"
+                              AlternatingRowBackground="#0E1626"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#1E293B"
+                              HeadersVisibility="Column"
+                              BorderThickness="0"
+                              FontFamily="{StaticResource MonoFont}"
+                              FontSize="10.5"
+                              SelectionChanged="HfdlGrid_SelectionChanged">
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="#0F172A" />
+                                <Setter Property="Foreground" Value="#94A3B8" />
+                                <Setter Property="BorderBrush" Value="#1E293B" />
+                                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                                <Setter Property="Padding" Value="6,5" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Flight/ID" Binding="{Binding DisplayId}" Width="78" />
+                            <DataGridTextColumn Header="ICAO" Binding="{Binding IcaoHex}" Width="62" />
+                            <DataGridTextColumn Header="Alt ft" Binding="{Binding AltText}" Width="58" />
+                            <DataGridTextColumn Header="Ground Stn" Binding="{Binding GroundStation}" Width="105" />
+                            <DataGridTextColumn Header="Freq" Binding="{Binding FreqText}" Width="60" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Border Grid.Row="2" Padding="10,5" Background="#0D131F" BorderBrush="#1E293B" BorderThickness="0,1,0,1">
+                        <TextBlock Text="RECENT HFDL LOG" Foreground="#94A3B8" FontSize="10" FontWeight="Bold" />
+                    </Border>
+
+                    <ListBox x:Name="LogList" Grid.Row="3" Background="#070A0F" Foreground="#7DD3FC" BorderThickness="0" FontFamily="{StaticResource MonoFont}" FontSize="10" />
+
+                    <Border Grid.Row="4" Padding="10,7" Background="#070A10" BorderBrush="#1E293B" BorderThickness="0,1,0,0">
+                        <TextBlock Text="Built-in 1440 Hz carrier monitor. For full ARINC 635-3 position decoding, pipe real dumphfdl JSON to UDP 127.0.0.1:5555:  dumphfdl --output decoded:json:udp:address=127.0.0.1,port=5555 (RTL-SDR requires Q-Branch Direct Sampling or HF upconverter below 24 MHz)." Foreground="#64748B" FontSize="9.8" TextWrapping="Wrap" />
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="3" Background="#070A10" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="12,0">
+            <TextBlock x:Name="TxtStats" Text="Carrier 1440 Hz SNR: 0.0 dB  ·  UDP: Stopped  ·  Packets: 0  ·  Decoded Frames: 0" Foreground="#94A3B8" FontFamily="{StaticResource MonoFont}" FontSize="10.5" VerticalAlignment="Center" />
+        </Border>
+    </Grid>
+</Window>
